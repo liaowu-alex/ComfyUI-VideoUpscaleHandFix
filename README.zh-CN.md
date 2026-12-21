@@ -1,6 +1,6 @@
 # ComfyUI-VideoUpscaleHandFix
 
-[English](README.md) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+[English](README.md) · [Discord 交流群](https://discord.gg/p4U8vnY5ET) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
 一个 ComfyUI 自定义节点，针对**真人舞蹈视频手部不清晰**的问题：用 Real-ESRGAN 放大整帧，用 MediaPipe 在原帧上定位手部，再对放大画面中的对应区域锐化、去噪并羽化融合。
 

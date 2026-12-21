@@ -2,7 +2,7 @@
 
 Upscale dance footage with Real-ESRGAN, then sharpen and denoise the hands without applying the extra filters to the whole frame.
 
-[Quick start](#quick-start) · [Example workflow](workflow_upscale_hand_fix.json) · [Chinese guide](README.zh-CN.md) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+[Quick start](#quick-start) · [Example workflow](workflow_upscale_hand_fix.json) · [Chinese guide](README.zh-CN.md) · [Join Discord](https://discord.gg/p4U8vnY5ET) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
 ![MediaPipe locates hands on the source frame. The node maps those regions onto the upscaled frame, enhances them and blends the edges.](./overview.svg)
 
