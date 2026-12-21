@@ -1,10 +1,26 @@
-# ComfyUI-VideoUpscaleHandFix
+# Video Upscale Hand Fix for ComfyUI
 
-[English](README.md) · [Discord 交流群](https://discord.gg/p4U8vnY5ET) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/badges.svg)
 
-一个 ComfyUI 自定义节点，针对**真人舞蹈视频手部不清晰**的问题：用 Real-ESRGAN 放大整帧，用 MediaPipe 在原帧上定位手部，再对放大画面中的对应区域锐化、去噪并羽化融合。
+用 Real-ESRGAN 放大整帧，再用 MediaPipe 定位手部。只在检测到的手部区域内做额外锐化和降噪。
 
-![在原始画面定位手部，放大整帧，再对手部细节做局部处理。](./overview.svg)
+[安装](#安装) · [English](README.md) · [Discord 交流群](https://discord.gg/p4U8vnY5ET) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+
+![左侧为手势原片，中间关闭手部增强，右侧开启增强。后两栏显示同一区域的局部放大。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.gif)
+
+[演示视频 · 5.6 秒 MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.mp4) · [视频和工作流 ZIP](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/archive/0b25cba9318fe402d1a655c689d7b1114f2b24ea.zip) · [参数与素材说明](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/DEMO-NOTES.md)
+
+左侧白框是固定取景范围。中间和右侧均用 `realesr-general-x4v3` 输出 **2×** 画面，局部再放大 1.6 倍展示。对比指尖和关节纹理时，只有右侧开启了手部增强。
+
+素材改编自 S. Perquin 的 [Finger-counting in Dutch](https://commons.wikimedia.org/wiki/File:Finger-counting_in_Dutch.webm)。裁剪、重采样和处理后的示例视频、动图与截图沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。
+
+## 工作流
+
+![原生视频节点拆帧后送入 Video Upscale Hand Fix，再以每秒 15 帧合成视频](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/workflow.jpg)
+
+[原生工作流 JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-detail.json) · [手势示例片段](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-gesture.mp4) · [另一个 VHS 示例](workflow_upscale_hand_fix.json)
+
+将 `hand-gesture.mp4` 放进 `ComfyUI/input/`，导入原生工作流，选中视频并保持 **15 fps**。分别关闭、开启 `hand_enhance`，比较同一帧。示例片段经过压缩，像素值可能略有不同。
 
 手部处理只增强已有细节，不重绘手指。节点逐帧检测，最多识别两只手。快速运动或遮挡可能导致漏检或闪烁，建议先用短片段比较开关手部增强后的效果。
 
