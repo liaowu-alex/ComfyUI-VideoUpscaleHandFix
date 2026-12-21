@@ -1,139 +1,51 @@
-# ComfyUI-VideoUpscaleHandFix
+# Video Upscale Hand Fix for ComfyUI
 
-一个 ComfyUI 自定义节点，针对**真人舞蹈视频手部不清晰**的问题：先用 Real-ESRGAN 对每帧整体放大，再用 MediaPipe 检测手部、对手部区域做额外锐化与去噪，最后羽化融合回去。
+Upscale dance footage with Real-ESRGAN, then sharpen and denoise the hands without applying the extra filters to the whole frame.
 
-确定性算法 + 单帧推理，不引入生成模型，**保证视频时序连贯**，不会出现帧间手指数量/朝向跳变的问题。
+[Quick start](#quick-start) · [Example workflow](workflow_upscale_hand_fix.json) · [Chinese guide](README.zh-CN.md) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
-## 功能
+![MediaPipe locates hands on the source frame. The node maps those regions onto the upscaled frame, enhances them and blends the edges.](./overview.svg)
 
-- 5 个可选 SR 模型（含视频专用的轻量 SRVGGNetCompact，0.6M / 1.2M 参数）
-- MediaPipe HandLandmarker 检测手部 bbox
-- 手部区域 unsharp mask 锐化 + bilateralFilter 去噪
-- 高斯羽化 alpha 融合，避免接缝
-- 模型自动下载（带超时和进度日志）
-- MPS / CUDA / CPU 自动选择，MPS 推理失败自动 fallback CPU
-- 模型与 detector 模块级缓存，多帧复用
+## Quick start
 
-## 安装
+Use the Python environment that runs ComfyUI (Python 3.10 or later). From the ComfyUI directory, run the following commands.
 
 ```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/liaowu-boos/ComfyUI-VideoUpscaleHandFix.git
+cd custom_nodes
+git clone https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix.git
 cd ComfyUI-VideoUpscaleHandFix
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-依赖：`opencv-python`、`mediapipe>=0.10`、`realesrgan`、`basicsr`、`gfpgan`、`facexlib`、`scipy`。
+Restart ComfyUI and search for **Video Upscale Hand Fix** in the **video** category. The node accepts and returns an `IMAGE` batch of RGB frames.
 
-> **torchvision 兼容性**：节点会自动给 `torchvision.transforms.functional_tensor` 打 shim，无需手动处理新版 torchvision 移除该模块的问题。
+1. Load the [example workflow](workflow_upscale_hand_fix.json) with VideoHelperSuite installed, or connect any image batch to the node.
+2. Pick a short clip where the dancer’s hands move across the frame. Match the output frame rate to the source. The example starts at 16 fps and routes audio directly to the video encoder.
+3. Run once at 2× with `hand_enhance` off, then turn it on. Compare the fingertips and the edges of the sleeves at normal playback speed.
 
-首次运行会自动下载：
-- ESRGAN 模型 → `ComfyUI/models/upscale_models/`
-- MediaPipe 手部模型 → `ComfyUI/models/mediapipe/`
+The first run downloads missing weights as needed. Real-ESRGAN models go in `ComfyUI/models/upscale_models/` and MediaPipe's `hand_landmarker.task` goes in `ComfyUI/models/mediapipe/`.
 
-## 使用
+## Settings
 
-工作流示例见 `workflow_upscale_hand_fix.json`。基本接线：
+| Control | Default | When to change it |
+| --- | --- | --- |
+| `model` | `RealESRGAN_x2plus` | Try `realesr-general-x4v3` for live action or `realesr-animevideov3` for a lightweight animation preview. |
+| `scale_factor` | `2` | Choose 1–4. At 1× the hand filters can still run at the original resolution. |
+| `tile_size` | `256` | Try 128 if GPU memory is tight. Set to 0 for full-frame inference. |
+| `hand_enhance` | `True` | Switch off for a plain upscale. |
+| `hand_boost_strength` | `0.5` | Lower it if you see halos around fingers. |
+| `denoise_strength` | `0.3` | Raise it to smooth noise. Reduce it if skin looks too soft. |
+| `hand_padding_ratio` | `0.35` | Try 0.5 for clipped fingertips or 0.2 if nearby fabric gets sharpened. |
+| `feather_ratio` | `0.12` | Try 0.2 if the edges of the processed region are visible. |
 
-```
-VHS_LoadVideo ──IMAGE──> VideoUpscaleHandFix ──IMAGE──> VHS_VideoCombine
-```
+The [node implementation](nodes/video_upscale_hand_fix.py) lists all five models and their download locations. It selects Apple MPS, CUDA or CPU automatically and retries on CPU if MPS initialization or inference fails.
 
-节点位于 ComfyUI 的 `video` 分类下。
+## What to watch for
 
-## 参数说明
+MediaPipe detects up to two hands per source frame. The node applies an unsharp mask and a bilateral filter to the corresponding output regions, then blends the edges with a Gaussian mask. Frames with no detections keep the base upscale.
 
-### 输入
-| 参数 | 类型 | 默认 | 说明 |
-|---|---|---|---|
-| `images` | IMAGE | — | 视频帧序列 `(N, H, W, 3)`，float32 [0,1] |
-
-### 模型与放大
-| 参数 | 类型 | 默认 | 范围 | 说明 |
-|---|---|---|---|---|
-| `model` | 下拉 | `RealESRGAN_x2plus` | 见下表 | 选择 SR 模型 |
-| `scale_factor` | INT | 2 | 1-4 | 输出放大倍数；`1` 直接 passthrough，跳过模型 |
-| `tile_size` | INT | 256 | 0-512（步进 64） | 分块大小；`0` 不分块（最快、最吃显存） |
-
-#### 5 个可选模型
-
-| 名称 | 架构 | 参数量 | 适合 |
-|---|---|---|---|
-| `RealESRGAN_x2plus` | RRDB-23 | 16.7M | 通用 2x，质量稳定 |
-| `RealESRGAN_x4plus` | RRDB-23 | 16.7M | 通用 4x |
-| `RealESRGAN_x4plus_anime_6B` | RRDB-6 | 4.5M | 动漫，真人慎用 |
-| `realesr-animevideov3` | SRVGG-16 | **0.62M** | 视频专用，速度极快 |
-| `realesr-general-x4v3` | SRVGG-32 | **1.21M** | **真人视频首选** |
-
-> 真人舞蹈推荐顺序：`realesr-general-x4v3` > `realesr-animevideov3` > `RealESRGAN_x2plus`
-
-### 手部增强
-| 参数 | 类型 | 默认 | 范围 | 说明 |
-|---|---|---|---|---|
-| `hand_enhance` | BOOL | True | — | 是否增强手部；不露手的视频建议关闭 |
-| `hand_boost_strength` | FLOAT | 0.5 | 0.0-2.0 | unsharp mask 锐化强度；超过 1.2 易出光晕 |
-| `denoise_strength` | FLOAT | 0.3 | 0.0-1.0 | bilateralFilter 去噪强度；与锐化对抗 |
-| `hand_padding_ratio` | FLOAT | 0.35 | 0.0-1.0 | 手部 bbox 外扩比例；切到指尖时调大 |
-| `feather_ratio` | FLOAT | 0.12 | 0.0-0.5 | 羽化融合宽度；看到接缝时调大 |
-
-### 输出
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `images` | IMAGE | 放大后的帧序列 |
-
-## 调参速查
-
-| 你想要 | 配置 |
-|---|---|
-| **最快预览** | `model=realesr-animevideov3, scale=2, hand_enhance=False, tile=0` |
-| **质量优先（真人）** | `model=realesr-general-x4v3, scale=2, hand_enhance=True, boost=0.6, denoise=0.3, tile=256` |
-| **手部细节最大化** | `model=realesr-general-x4v3, scale=2, hand_enhance=True, boost=0.8, denoise=0.2, tile=128` |
-| **运动模糊场景** | `model=realesr-general-x4v3, scale=2, hand_enhance=True, boost=0.3, denoise=0.5` |
-
-| 现象 | 调整 |
-|---|---|
-| 手指被裁掉 | `hand_padding_ratio` ↑ 到 0.5+ |
-| 增强溢出到衣服/脸 | `hand_padding_ratio` ↓ 到 0.2 |
-| 手部边缘有接缝 | `feather_ratio` ↑ 到 0.2 |
-| 增强效果太弱 | `feather_ratio` ↓ 到 0.05 |
-| 手部"塑料感" | `hand_boost_strength` ↓，`denoise_strength` ↑ |
-| 出现暗边光晕 | `hand_boost_strength` ↓ 到 0.5 以下 |
-
-## 设计取舍
-
-**为什么不用生成式模型修手？**
-
-真人舞蹈手部运动幅度大、速度快，diffusion / inpainting 类模型难以保证帧间一致性 — 同一只手在前后帧可能生成不同的指节数量或朝向，整段视频会出现明显抖动。本节点选择**确定性增强**路线（SR 模型 + 算法后处理），输出可重现，时序天然稳定。
-
-**手部检测在原帧而非放大帧上做**：MediaPipe 对小图也能检，省下放大帧的检测成本，bbox 再按比例 scale 到放大帧。
-
-**Real-ESRGAN 模型权重源自 [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) 官方 release**。
-
-## 技术架构
-
-```
-原帧 (H,W,3, RGB) ─┬─> Real-ESRGAN ─> 放大帧 (sH,sW,3, BGR)
-                   │
-                   └─> MediaPipe ────> 手部 bbox 列表
-                                              │
-                                              ▼
-                            crop -> unsharp -> bilateral
-                                              │
-                                              ▼
-                                    高斯羽化 alpha blend
-                                              │
-                                              ▼
-                                          最终帧
-```
-
-## 性能参考（Apple M4 / MPS）
-
-| 配置 | 处理速度（576×320 输入 → 1152×640） |
-|---|---|
-| `realesr-animevideov3` + `tile=0` + `hand_enhance=False` | ~0.3s/帧 |
-| `realesr-general-x4v3` + `tile=256` + `hand_enhance=True` | ~1.5s/帧 |
-| `RealESRGAN_x2plus` + `tile=256` + `hand_enhance=True` | ~3s/帧 |
+The detector runs independently on each frame. Fast motion or occlusion can cause missed detections and visible flicker. The local filters cannot reconstruct hidden fingers. If the effect cuts in and out, compare with hand enhancement disabled before processing the full clip.
 
 ## License
 
-代码使用 MIT。模型权重遵循 [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE) 与 [MediaPipe](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE) 各自的 license。
+The [package metadata](pyproject.toml) declares MIT for the node code. Check the separate terms for [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE) and [MediaPipe](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE) before redistributing their components.

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="380" viewBox="0 0 1120 380" role="img" aria-labelledby="title desc">
+<title id="title">Processing hand regions</title>
+<desc id="desc">Workflow diagram with the hand region outlined on an illustrated input frame.</desc>
+<rect x="0" y="0" width="1120" height="380" rx="12" fill="#101518" stroke="none" stroke-width="1" />
+<circle cx="46" cy="39" r="6" fill="#7ce2ca"/>
+<text x="64" y="45" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="1.8" fill="#7ce2ca" text-anchor="start" >VIDEO UPSCALE HAND FIX</text>
+<text x="1078" y="46" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="500" letter-spacing="0" fill="#abb8b7" text-anchor="end" >Real-ESRGAN   +   MediaPipe</text>
+<path d="M40 72L1080 72" fill="none" stroke="#35413f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="40" y="95" width="417" height="247" rx="8" fill="#203336" stroke="none" stroke-width="1" />
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#93ada4" opacity=".26"/></pattern></defs>
+<rect x="42" y="97" width="410" height="243" rx="0" fill="url(#dots)" stroke="none" stroke-width="1" />
+<g transform="translate(149 118) scale(1.06)">
+<path d="M79 208L73 181C52 170 51 151 42 129L17 93C8 76 23 68 35 79L58 101L47 33Q46 14 62 20Q69 22 70 33L80 82L81 14Q82 -2 94 4Q101 6 101 18L102 82L112 23Q116 9 127 13Q135 16 132 31L123 89L142 48Q148 37 158 43Q165 48 159 60L140 117Q140 154 121 178L127 208Z" fill="#f7c39f" stroke="#213e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 101Q81 119 86 144M81 100Q102 108 126 99M91 170L111 169M88 175L108 175M80 82L80 92M102 82L103 90M123 89L121 94" fill="none" stroke="#ac674f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<rect x="141" y="106" width="202" height="211" rx="5" fill="none" stroke="#7ce2ca" stroke-width="2.5" stroke-dasharray="10 6"/>
+<path d="M141 134V106H169M315 106H343V134 M141 290V317H169 M315 317H343V290" fill="none" stroke="#7ce2ca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M349 211H497L484 199M497 211L484 223" fill="none" stroke="#7ce2ca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="527" y="124" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="1.8" fill="#7ce2ca" text-anchor="start" >01</text>
+<text x="578" y="125" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="0" fill="#f7f8f2" text-anchor="start" >Detect</text>
+<text x="578" y="157" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="400" letter-spacing="0" fill="#abb8b7" text-anchor="start" >Find hands in the original frame.</text>
+<text x="527" y="213" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="1.8" fill="#7ce2ca" text-anchor="start" >02</text>
+<text x="578" y="214" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="0" fill="#f7f8f2" text-anchor="start" >Upscale</text>
+<text x="578" y="246" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="400" letter-spacing="0" fill="#abb8b7" text-anchor="start" >Enlarge the full frame and scale the boxes.</text>
+<text x="527" y="302" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="1.8" fill="#7ce2ca" text-anchor="start" >03</text>
+<text x="578" y="303" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="700" letter-spacing="0" fill="#f7f8f2" text-anchor="start" >Blend</text>
+<text x="578" y="335" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="400" letter-spacing="0" fill="#abb8b7" text-anchor="start" >Sharpen, denoise and feather the edges.</text>
+</svg>
