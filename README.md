@@ -1,10 +1,10 @@
 # Video Upscale Hand Fix for ComfyUI
 
-![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/badges.svg)
+[![English](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@38108e9270159194ebcb45e66788330abdef508c/lang-en-active.svg)](#video-upscale-hand-fix-for-comfyui "English") [![简体中文](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@38108e9270159194ebcb45e66788330abdef508c/lang-zh.svg)](README.zh-CN.md#comfyui-视频放大与手部增强 "切换到简体中文") &nbsp; ![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/badges.svg)
 
 In a full-body dance video, a pose tracker can follow the elbows and still lose the fingers. Run **Video Upscale Hand Fix** before pose extraction to give your motion transfer workflow a clearer view of small hands.
 
-[Quick start](#quick-start) · [Chinese guide](README.zh-CN.md) · [Join Discord](https://discord.gg/p4U8vnY5ET) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+[Quick start](#quick-start) · [Join Discord](https://discord.gg/p4U8vnY5ET) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
 ![The box follows the dancer’s right hand. The center and right panels compare the same crop before and after processing, with the detected hand skeleton below each one.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/demo.gif)
 
