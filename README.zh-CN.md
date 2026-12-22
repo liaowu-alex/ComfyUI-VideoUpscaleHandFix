@@ -1,28 +1,45 @@
 # Video Upscale Hand Fix for ComfyUI
 
-![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/badges.svg)
+![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/badges.svg)
 
-用 Real-ESRGAN 放大整帧，再用 MediaPipe 定位手部。只在检测到的手部区域内做额外锐化和降噪。
+做舞蹈动作迁移时，全景里的手可能只有十几个像素。肩膀和手肘都跟上了，手指骨骼却会时有时无。把 **Video Upscale Hand Fix** 放在姿态提取之前，先放大画面，再增强检测到的手部区域。
 
 [安装](#安装) · [English](README.md) · [Discord 交流群](https://discord.gg/p4U8vnY5ET) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
-![左侧为手势原片，中间关闭手部增强，右侧开启增强。后两栏显示同一区域的局部放大。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.gif)
+![左侧是低清舞蹈全景，方框跟随舞者的右手。中间是原片手部特写，右侧是放大增强后的同一区域。下方显示各自提取的手部骨骼。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/demo.gif)
 
-[演示视频 · 5.6 秒 MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.mp4) · [视频和工作流 ZIP](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/archive/0b25cba9318fe402d1a655c689d7b1114f2b24ea.zip) · [参数与素材说明](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/DEMO-NOTES.md)
+[中文演示 · 9.2 秒 MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/demo.zh-CN.mp4) · [视频和工作流 ZIP](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/archive/fd64b2225973554c371043363a0d0b14f945d4a1.zip) · [逐帧记录](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/detections.csv)
 
-左侧白框是固定取景范围。中间和右侧均用 `realesr-general-x4v3` 输出 **2×** 画面，局部再放大 1.6 倍展示。对比指尖和关节纹理时，只有右侧开启了手部增强。
+**看舞者伸出去的右手。** 第 36 帧，原片没有检出手部骨骼，处理后检出 21 个关键点。动作迁移时，这一帧就有了可供参考的手指位置。
 
-素材改编自 S. Perquin 的 [Finger-counting in Dutch](https://commons.wikimedia.org/wiki/File:Finger-counting_in_Dutch.webm)。裁剪、重采样和处理后的示例视频、动图与截图沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。
+这段舞蹈用降采样和轻微模糊模拟低清素材。97 帧中每帧分别检查左右手，合计 194 次。相同的检测器在原片上检出 **79 次**，仅放大 2 倍时检出 **166 次**，再开启手部增强后检出 **169 次**。
+
+这次改善主要来自放大。检出次数只反映有多少帧能拿到手部关键点，手指位置是否准确、迁移后是否稳定还要看实际结果。[查看测试方法与参数](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/DEMO-NOTES.md)
+
+舞蹈片段改编自 Wikimania 2022 的 [Bharatanatyam Dance Performance](https://commons.wikimedia.org/wiki/File:Wikimania_2022_-_Bharatanatyam_Dance_Performance.webm)。裁剪、模糊、放大并叠加骨骼后的演示沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。
 
 ## 工作流
 
-![原生视频节点拆帧后送入 Video Upscale Hand Fix，再以每秒 15 帧合成视频](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/workflow.jpg)
+![舞蹈视频拆帧后接入 Video Upscale Hand Fix，输出的画面以每秒 15 帧合成并保存。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/workflow.jpg)
 
-[原生工作流 JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-detail.json) · [手势示例片段](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-gesture.mp4) · [另一个 VHS 示例](workflow_upscale_hand_fix.json)
+[工作流 JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-workflow.json) · [低清输入](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-input.mp4) · [节点输出](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-output.mp4)
 
-将 `hand-gesture.mp4` 放进 `ComfyUI/input/`，导入原生工作流，选中视频并保持 **15 fps**。分别关闭、开启 `hand_enhance`，比较同一帧。示例片段经过压缩，像素值可能略有不同。
+将 `dance-input.mp4` 放入 `ComfyUI/input/`，导入 JSON 选中视频，保持 **15 fps**。示例工作流会保存增强后的视频。要做动作迁移，把节点的 `IMAGE` 输出接到姿态提取器，再把提取出的骨骼交给动作迁移工作流。
 
-手部处理只增强已有细节，不重绘手指。节点逐帧检测，最多识别两只手。快速运动或遮挡可能导致漏检或闪烁，建议先用短片段比较开关手部增强后的效果。
+节点在输入帧上查找手部。如果没找到，仍会放大整帧，局部滤镜会跳过漏检的手。演示中的骨骼由后续的 MediaPipe 检测器生成。
+
+<details>
+<summary>手部近景对比 · 关闭与开启局部增强</summary>
+
+![左侧是模拟轻微失焦的手势片段，中间仅放大 2 倍，右侧在同一倍率下开启手部增强。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/detail.gif)
+
+[5.6 秒 MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/detail.mp4) · [手势片段](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/hand-gesture.mp4) · [近景工作流 JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/hand-detail.json)
+
+两次处理都从同一份轻微失焦的输入开始。白框标出取景区域，中间与右侧对同一处细节再放大 1.6 倍展示。此例只比较手部纹理。
+
+近景改编自 S. Perquin 的 [Finger-counting in Dutch](https://commons.wikimedia.org/wiki/File:Finger-counting_in_Dutch.webm)，经裁剪、降采样、模糊和增强，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。
+
+</details>
 
 ## 功能
 

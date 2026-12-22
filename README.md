@@ -1,26 +1,45 @@
 # Video Upscale Hand Fix for ComfyUI
 
-![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/badges.svg)
+![ComfyUI Video · Upscale Real-ESRGAN · Code MIT](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/badges.svg)
 
-Upscale a video with Real-ESRGAN, then sharpen and denoise just the hands that MediaPipe detects. Compare the fingertips as the hand opens.
+In a full-body dance video, a pose tracker can follow the elbows and still lose the fingers. Run **Video Upscale Hand Fix** before pose extraction to give your motion transfer workflow a clearer view of small hands.
 
 [Quick start](#quick-start) · [Chinese guide](README.zh-CN.md) · [Join Discord](https://discord.gg/p4U8vnY5ET) · [Report an issue](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
-![The left panel marks a fixed crop. The middle and right panels compare the same moving hand with enhancement off and on.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.gif)
+![The box follows the dancer’s right hand. The center and right panels compare the same crop before and after processing, with the detected hand skeleton below each one.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/demo.gif)
 
-[Demo · 5.6 s MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/demo.mp4) · [Clip and workflow ZIP](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/archive/0b25cba9318fe402d1a655c689d7b1114f2b24ea.zip) · [Settings and source notes](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/DEMO-NOTES.md)
+[Demo · 9.2 s MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/demo.mp4) · [Clips and workflows ZIP](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/archive/fd64b2225973554c371043363a0d0b14f945d4a1.zip) · [Frame data](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/detections.csv)
 
-Both detail views use `realesr-general-x4v3` at **2× output** and show the marked area at 1.6× magnification. Only the right panel has hand enhancement enabled.
+**Watch the dancer’s outstretched hand.** At frame 36, the detector misses it in the original crop. After processing, it returns 21 landmarks that a motion transfer workflow can use to guide the fingers.
 
-Adapted from [Finger-counting in Dutch](https://commons.wikimedia.org/wiki/File:Finger-counting_in_Dutch.webm) by S. Perquin. The cropped, resampled and processed clips, GIF and stills share the original [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
+We downsampled and softened the footage to simulate a low-resolution reference. Across 97 frames, the same detector checked both hands 194 times. It found **79 hand poses** in the input, **166** with 2× upscaling alone and **169** with local hand enhancement enabled.
+
+Most of the gain came from upscaling. These counts measure how often a pose was available. Finger accuracy and motion stability still need a visual check. [See the test method and settings](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/DEMO-NOTES.md).
+
+Dance footage adapted from [Bharatanatyam Dance Performance](https://commons.wikimedia.org/wiki/File:Wikimania_2022_-_Bharatanatyam_Dance_Performance.webm) by Wikimania 2022. The cropped, softened and upscaled clips with pose overlays retain the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
 
 ## Workflow
 
-![Video Upscale Hand Fix processes frames between Get Video Components and Create Video. The example runs at 15 fps.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@0b25cba9318fe402d1a655c689d7b1114f2b24ea/workflow.jpg)
+![Load Video sends the dance clip to Get Video Components. Video Upscale Hand Fix enlarges the frames before Create Video and Save Video export the result at 15 fps.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/workflow.jpg)
 
-[Native workflow JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-detail.json) · [Hand gesture clip](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/0b25cba9318fe402d1a655c689d7b1114f2b24ea/hand-gesture.mp4) · [Separate VHS example](workflow_upscale_hand_fix.json)
+[Workflow JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-workflow.json) · [Low-resolution input](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-input.mp4) · [ComfyUI output](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/dance-output.mp4)
 
-Save `hand-gesture.mp4` in `ComfyUI/input/`, open the native workflow and select the clip. Keep **15 fps** and toggle `hand_enhance` between runs. The sample clip is compressed, so individual pixels may differ from the comparison.
+Save `dance-input.mp4` in `ComfyUI/input/`, open the workflow, select the clip and keep **15 fps**. The example saves the enhanced video. For motion transfer, connect the node’s `IMAGE` output to your pose extractor, then pass the resulting skeleton sequence to your animation workflow.
+
+The node looks for hands on the input frame. If it misses a hand, the full frame still gets upscaled and that hand skips the local filters. A separate MediaPipe detector generated the skeletons shown above.
+
+<details>
+<summary>Close-up comparison · local hand filters off and on</summary>
+
+![The softened input on the left and the same magnified detail with local hand enhancement off in the center and on at right.](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@fd64b2225973554c371043363a0d0b14f945d4a1/detail.gif)
+
+[Close-up · 5.6 s MP4](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/detail.mp4) · [Hand gesture clip](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/hand-gesture.mp4) · [Close-up workflow JSON](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/blob/fd64b2225973554c371043363a0d0b14f945d4a1/hand-detail.json)
+
+Both runs start from the same softened clip. Each detail panel magnifies the marked area by 1.6× after the same 2× upscale. Use this example to compare fingertip texture.
+
+Adapted from [Finger-counting in Dutch](https://commons.wikimedia.org/wiki/File:Finger-counting_in_Dutch.webm) by S. Perquin. The cropped, resampled, softened and processed clips and GIF retain the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
+
+</details>
 
 ## Quick start
 
@@ -35,9 +54,9 @@ python -m pip install -r requirements.txt
 
 Restart ComfyUI and search for **Video Upscale Hand Fix** in the **video** category. The node accepts and returns an `IMAGE` batch of RGB frames.
 
-1. Use the native workflow above, or load the [VHS workflow](workflow_upscale_hand_fix.json) with VideoHelperSuite installed.
+1. Use the dance workflow above, or load the [VHS workflow](workflow_upscale_hand_fix.json) with VideoHelperSuite installed.
 2. Pick a short clip where the dancer’s hands move across the frame. Match the output frame rate to the source. The VHS example starts at 16 fps and routes audio directly to the video encoder.
-3. Run once at 2× with `hand_enhance` off, then turn it on. Compare the fingertips and the edges of the sleeves at normal playback speed.
+3. Run the same pose extractor on the input, a 2× upscale with `hand_enhance` off, and a second pass with it on. Compare the same frames for missing hands, swapped fingers and jitter before transferring the motion.
 
 The first run downloads missing weights as needed. Real-ESRGAN models go in `ComfyUI/models/upscale_models/` and MediaPipe's `hand_landmarker.task` goes in `ComfyUI/models/mediapipe/`.
 
