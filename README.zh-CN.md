@@ -4,7 +4,7 @@
 
 做舞蹈动作迁移时，全景里的手可能只有十几个像素。肩膀和手肘都跟上了，手指骨骼却会时有时无。把 **Video Upscale Hand Fix** 放在姿态提取之前，先放大画面，再增强检测到的手部区域。
 
-[安装](#安装) · [Discord 交流群](https://discord.gg/p4U8vnY5ET) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
+[安装](#安装) · [反馈问题](https://github.com/liaowu-alex/ComfyUI-VideoUpscaleHandFix/issues)
 
 ![左侧是低清舞蹈全景，方框跟随舞者的右手。中间是原片手部特写，右侧是放大增强后的同一区域。下方显示各自提取的手部骨骼。](https://cdn.jsdelivr.net/gh/liaowu-alex/ComfyUI-VideoUpscaleHandFix@38108e9270159194ebcb45e66788330abdef508c/demo.zh-CN.gif)
 
